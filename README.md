@@ -35,6 +35,7 @@ So I built a script that runs **from a USB stick** (or a shared network folder) 
   - Low free space on C:
   - Duplicate PC name
 - **Duplicate protection**: running it twice on the same PC (same serial) asks to replace the old row instead of adding a new one
+- **Automatic backup**: the previous version is kept in `inventory.backup.csv` before every save
 - Arabic column names, saved as UTF-8 so Arabic shows correctly in Excel
 - Works from a **USB stick** or a **shared network folder** (for PCs where USB storage is blocked)
 
@@ -116,6 +117,7 @@ The problem, idea, requirements and real-world testing are mine. I used **Claude
 - **يسأل الفني عن ثلاث أشياء بس:** الموقع (ويتذكر آخر موقع)، وتقييم الأداء، والملاحظات.
 - **يكتب ملاحظات لحاله:** الويندوز غير مفعّل، والرام أقل من 8 جيجا، والمساحة في C قليلة، واسم الجهاز مكرر.
 - **يمنع التكرار:** لو شغّلته على نفس الجهاز مرتين، يعرفه من الرقم التسلسلي ويسألك تبدّل السطر القديم.
+- **نسخة احتياطية تلقائية:** قبل كل حفظ، النسخة السابقة تنحفظ في `inventory.backup.csv`.
 - **الملف بالعربي** ويفتح صح في Excel.
 
 ### 🚀 طريقة الاستخدام

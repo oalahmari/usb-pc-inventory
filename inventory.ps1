@@ -8,6 +8,8 @@
 $ErrorActionPreference = 'SilentlyContinue'
 $here    = $PSScriptRoot
 $csvPath = Join-Path $here 'inventory.csv'
+$tmpPath    = Join-Path $here 'inventory.tmp.csv'
+$backupPath = Join-Path $here 'inventory.backup.csv'
 $lastCenterFile = Join-Path $here 'last_center.txt'
 
 function Ask-Choice($title, $options) {
@@ -158,7 +160,15 @@ if ($ramGB -lt 8)  { $autoNotes += 'رام أقل من 8 جيجا' }
 if ($cFree -lt 15) { $autoNotes += 'مساحة C قليلة' }
 
 $rows = @()
-if (Test-Path $csvPath) { $rows = @(Import-Csv $csvPath -Encoding UTF8) }
+if (Test-Path $csvPath) {
+    # Never continue with an empty list if the read fails: saving would erase the old rows
+    try { $rows = @(Import-Csv $csvPath -Encoding UTF8 -ErrorAction Stop) }
+    catch {
+        Write-Host "Could not read inventory.csv (is it open in another program?). Nothing saved." -ForegroundColor Red
+        Write-Host "Close it and run the script again." -ForegroundColor Red
+        return
+    }
+}
 
 $sameSerial = $rows | Where-Object { $_.'الرقم التسلسلي' -eq $serial -and $serial }
 if ($sameSerial) {
@@ -207,7 +217,10 @@ $rows += $row
 $saved = $false
 for ($try = 1; $try -le 3 -and -not $saved; $try++) {
     try {
-        $rows | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8 -ErrorAction Stop
+        # Write a temp file first, so unplugging the USB mid-write cannot damage inventory.csv
+        $rows | Export-Csv -Path $tmpPath -NoTypeInformation -Encoding UTF8 -ErrorAction Stop
+        if (Test-Path $csvPath) { Copy-Item $csvPath $backupPath -Force -ErrorAction Stop }
+        Move-Item $tmpPath $csvPath -Force -ErrorAction Stop
         $saved = $true
     } catch {
         Write-Host "Could not write inventory.csv (is it open in Excel?). Close it and press Enter..." -ForegroundColor Red
